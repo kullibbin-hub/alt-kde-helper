@@ -1,0 +1,48 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+"""
+akhdo-root-helper — привилегированная часть Alt KDE Helper.
+
+Запускается программой только через pkexec и только по своему polkit-действию
+org.altlinux.alt-kde-helper.exec (жёстко привязано через exec.path в .policy).
+Принимает команду и выполняет её от имени root.
+
+Проверки аргументов нет намеренно: все скрипты, из которых приходят команды,
+принадлежат root и пользователем изменены быть не могут. Пользователь, который
+смог бы подсунуть свои аргументы, и так имеет доступ к системе.
+
+Этот файл должен быть root:root 0755.
+"""
+
+import os
+import subprocess
+import sys
+
+SAFE_ENV = {
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "HOME": "/root",
+    "LANG": os.environ.get("LANG", "C.UTF-8"),
+    "TERM": os.environ.get("TERM", "dumb"),
+}
+
+
+def main():
+    if os.geteuid() != 0:
+        sys.stderr.write("akhdo-root-helper: должен запускаться через pkexec (root)\n")
+        return 126
+
+    argv = sys.argv[1:]
+    if not argv:
+        sys.stderr.write("akhdo-root-helper: пустая команда\n")
+        return 126
+
+    try:
+        rc = subprocess.call(argv, env=SAFE_ENV)
+    except FileNotFoundError:
+        sys.stderr.write("akhdo-root-helper: не найдена программа %s\n" % argv[0])
+        return 127
+    return rc & 0xFF
+
+
+if __name__ == "__main__":
+    sys.exit(main())
