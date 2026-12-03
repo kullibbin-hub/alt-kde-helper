@@ -46,8 +46,8 @@ def _kd_yesno(text):
     return subprocess.run(['kdialog', '--yesno', text], check=False).returncode == 0
 
 
-def _kd_msgbox(text):
-    subprocess.run(['kdialog', '--msgbox', text], check=False)
+def _kd_msgbox(text, title="Alt KDE Helper"):
+    subprocess.run(['kdialog', '--title', title, '--msgbox', text], check=False)
 
 
 def _kd_warning_yesno(text, title="Предупреждение"):
@@ -1639,6 +1639,10 @@ class FlatpakInstallPage(QWidget):
         L.append(f'echo -e "{C_GREEN}✅ Полное восстановление завершено.{C_RESET}"')
         L.append(f'echo -e "{C_CYAN}Источник: {t}{C_RESET}"')
         L.append('echo ""')
+        L.append(f'echo -e "{C_RED}⚠⚠⚠  ВНИМАНИЕ!  ⚠⚠⚠{C_RESET}"')
+        L.append(f'echo -e "{C_RED}Для правильной работы некоторых программ (например, Telegram){C_RESET}"')
+        L.append(f'echo -e "{C_RED}после восстановления требуется ПОЛНАЯ ПЕРЕЗАГРУЗКА компьютера.{C_RESET}"')
+        L.append('echo ""')
         L.append(f'echo -e "{C_YELLOW}Нажмите любую клавишу для выхода...{C_RESET}"')
         L.append('read -n1')
         return '\n'.join(L)
@@ -1690,7 +1694,7 @@ class FlatpakInstallPage(QWidget):
             "\nВременные файлы незавершённой распаковки очищаются пунктом "
             "«Очистка кэша» либо автоматически при следующем восстановлении.",
         ]
-        _kd_warning_yesno("\n".join(msg), "Восстановление не завершено")
+        _kd_msgbox("\n".join(msg), "Восстановление не завершено")
 
         if os.path.isdir(STAGING_HOME_DIR):
             shutil.rmtree(STAGING_HOME_DIR, ignore_errors=True)
@@ -1711,7 +1715,5 @@ class FlatpakInstallPage(QWidget):
                    self.btn_choose, self.tree,
                    self.btn_select_all, self.btn_select_none,
                    self.btn_apply, self.btn_refresh]
-        if hasattr(self, 'btn_install_flatpak'):
-            widgets.append(self.btn_install_flatpak)
         for w in widgets:
             w.setEnabled(not locked)

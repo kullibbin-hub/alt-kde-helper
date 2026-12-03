@@ -58,7 +58,7 @@ fi
 # ============================================================
 # 5. Доступ flatpak к домашнему каталогу (11_flatpak_home_access_action.sh)
 # ============================================================
-if command -v flatpak &> /dev/null; then
+if rpm -q flatpak &>/dev/null; then
 OVERRIDES=$(flatpak override --user --show 2>/dev/null)
 if echo "$OVERRIDES" | grep -qE "filesystems=home(:ro)?"; then
 touch "$STATE_DIR/11_flatpak_home_access_action.sh"

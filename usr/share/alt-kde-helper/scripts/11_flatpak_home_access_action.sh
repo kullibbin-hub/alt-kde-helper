@@ -9,7 +9,7 @@ STATE_DIR="$HOME/.config/alt-kde-helper/state.d"
 mkdir -p "$STATE_DIR"
 FLAG_FILE="$STATE_DIR/$(basename "$0")"
 
-if command -v flatpak &> /dev/null; then
+if rpm -q flatpak &>/dev/null; then
     echo -e "\033[1;32m✓ flatpak установлен\033[0m"
 
     echo -e "\033[1;33m→ Предоставление доступа на чтение к домашнему каталогу...\033[0m"

@@ -1484,6 +1484,13 @@ class MainWindow(QMainWindow):
         if index == 2:
             self.update_theme_checkmarks()
 
+        # Перечитываем состояние карточек при входе на вкладку: флаги могли
+        # измениться после выполненных операций (например, установки Flatpak).
+        if index in (0, 1, 2):
+            for card in self.get_all_cards():
+                if hasattr(card, 'load_state'):
+                    card.load_state()
+
     def get_all_cards(self):
         cards = []
         if hasattr(self.maintenance_page, 'cards'):

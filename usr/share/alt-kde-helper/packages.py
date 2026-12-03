@@ -139,8 +139,30 @@ def accept_snapshot():
         shutil.copy2(shipped, snapshot)
 
 
+def _shipped_lines():
+    """Строки вшитого списка как есть (имя пакета + описание), по порядку.
+    Возвращает словарь: имя пакета -> полная строка."""
+    result = {}
+    shipped = get_shipped_default_path()
+    try:
+        with open(shipped, 'r', encoding='utf-8') as f:
+            for line in f:
+                raw = line.rstrip('\n')
+                stripped = raw.strip()
+                if not stripped or stripped.startswith('#'):
+                    continue
+                name = stripped.split('#', 1)[0].strip().split()
+                if name:
+                    result[name[0]] = raw
+    except Exception:
+        pass
+    return result
+
+
 def add_packages(names):
-    """Дописать пакеты в конец пользовательского списка"""
+    """Дописать пакеты в конец пользовательского списка.
+    Дописывается полная строка из вшитого списка (имя пакета + описание).
+    Если строки во вшитом списке нет — дописывается только имя."""
     user = get_user_path()
     if not os.path.exists(user):
         open(user, 'w').close()
@@ -148,9 +170,10 @@ def add_packages(names):
     to_add = [n for n in names if n not in existing]
     if not to_add:
         return 0
+    lines = _shipped_lines()
     with open(user, 'a', encoding='utf-8') as f:
         for n in to_add:
-            f.write(n + '\n')
+            f.write(lines.get(n, n) + '\n')
     return len(to_add)
 
 
