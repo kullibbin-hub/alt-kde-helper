@@ -406,7 +406,7 @@ class MirrorCard(QWidget):
         super().__init__(parent)
         self.mirrors = [
             ("02_repo_fast_mirror_action.sh", "Выбрать зеркало репозитория"),
-            ("04_repo_p11_action.sh", "Репозиторий по умолчанию"),
+            ("04_repo_p11_action.sh", "Выбрать основной сервер"),
         ]
 
         self.radio_buttons = {}
@@ -480,7 +480,7 @@ class MirrorCard(QWidget):
         for script_name, (radio, desc_label) in self.radio_buttons.items():
             base = next((d for s, d in self.mirrors if s == script_name), "")
             if script_name == active_script and active_domain:
-                desc_label.setText(f"{base} — {active_domain}")
+                desc_label.setText(f"{base} (сейчас - {active_domain})")
             else:
                 desc_label.setText(base)
 

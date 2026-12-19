@@ -29,6 +29,7 @@ airsane                  # сканирование через AirPrint
 synaptic-usermode        # графический менеджер пакетов
 epmgpi                   # конвертация и установка пакетов других форматов, например, deb
 eepm-play-gui            # графический интерфейс для eepm - установка программ
+fzf                      # необходим для выбора зеркал репозитория
 gearlever                # установка .appimage и размещение значка в меню приложений
 android-tools            # утилиты для работы с Android (adb, fastboot)
 gnome-disk-utility       # управление дисками и разделами (Disks)
