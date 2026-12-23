@@ -240,3 +240,22 @@ fi
 if [ "$(kreadconfig6 --file kdeglobals --group KDE --key SingleClick 2>/dev/null)" = "false" ]; then
     touch "$STATE_DIR/39_doubleclick_action.sh"
 fi
+
+# ============================================================
+# 25. Прозрачная панель Breeze (40_breeze_transparent_action.sh)
+# ============================================================
+# Функция включена, если в домашней папке активной темы лежат наши файлы фона.
+THEME_NAME="$(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null)"
+BG_OK=0
+if [ -n "$THEME_NAME" ]; then
+    THEME_DIR="$HOME/.local/share/plasma/desktoptheme/$THEME_NAME"
+    BG_OK=1
+    for f in widgets/panel-background.svgz dialogs/background.svgz widgets/tooltip.svgz \
+             translucent/widgets/panel-background.svgz translucent/dialogs/background.svgz \
+             translucent/widgets/tooltip.svgz; do
+        [ -f "$THEME_DIR/$f" ] || { BG_OK=0; break; }
+    done
+fi
+if [ "$BG_OK" -eq 1 ]; then
+    touch "$STATE_DIR/40_breeze_transparent_action.sh"
+fi
