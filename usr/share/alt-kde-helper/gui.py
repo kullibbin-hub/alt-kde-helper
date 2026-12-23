@@ -757,25 +757,25 @@ class AppearancePage(QWidget):
 
         self.btn_editable_tray = QPushButton("Сделать область уведомления редактируемой")
         self.btn_editable_tray.setProperty("class", "BottomButton")
-        self.btn_editable_tray.setMinimumHeight(40)
+        self.btn_editable_tray.setMinimumHeight(36)
         self.btn_editable_tray.setToolTip("Позволяет перемещать значки громкости, раскладки клавиатуры,\nподключенных устройств в режиме редактирования панели.\n\nДобавленные вручную виджеты будут удалены,\nнадо будет добавить их заново.")
         content_layout.addWidget(self.btn_editable_tray)
 
         self.btn_save_panel = QPushButton("Сохранить настройки виджетов панели")
         self.btn_save_panel.setProperty("class", "BottomButton")
-        self.btn_save_panel.setMinimumHeight(40)
+        self.btn_save_panel.setMinimumHeight(36)
         self.btn_save_panel.setToolTip("Сохраняет текущие настройки панели и виджетов\nв архив tar.gz. Выберите путь и имя файла.")
         content_layout.addWidget(self.btn_save_panel)
 
         self.btn_load_panel = QPushButton("Загрузить настройки виджетов панели")
         self.btn_load_panel.setProperty("class", "BottomButton")
-        self.btn_load_panel.setMinimumHeight(40)
+        self.btn_load_panel.setMinimumHeight(36)
         self.btn_load_panel.setToolTip("Загружает настройки панели из ранее сохранённого\nархива tar.gz. Выберите файл архива.")
         content_layout.addWidget(self.btn_load_panel)
 
         self.btn_reset_panel = QPushButton("Вернуть расположение виджетов по умолчанию")
         self.btn_reset_panel.setProperty("class", "BottomButton")
-        self.btn_reset_panel.setMinimumHeight(40)
+        self.btn_reset_panel.setMinimumHeight(36)
         self.btn_reset_panel.setToolTip("Удаляет текущие настройки панели и восстанавливает\nзаводские настройки по умолчанию.\n\nДобавленные вручную виджеты будут удалены.")
         content_layout.addWidget(self.btn_reset_panel)
 
@@ -794,19 +794,19 @@ class AppearancePage(QWidget):
         # 1. Кнопки цветов
         self.btn_modern_light = QPushButton("Светлая панель и светлые окна")
         self.btn_modern_light.setProperty("class", "BottomButton")
-        self.btn_modern_light.setMinimumHeight(40)
+        self.btn_modern_light.setMinimumHeight(36)
         self.btn_modern_light.setToolTip("Применяет светлые цвета, тему Breeze и иконки Papirus.")
         content_layout.addWidget(self.btn_modern_light)
 
         self.btn_modern_mixed = QPushButton("Тёмная панель и светлые окна")
         self.btn_modern_mixed.setProperty("class", "BottomButton")
-        self.btn_modern_mixed.setMinimumHeight(40)
+        self.btn_modern_mixed.setMinimumHeight(36)
         self.btn_modern_mixed.setToolTip("Применяет тёмную панель, светлые окна, тему Breeze и иконки Papirus.")
         content_layout.addWidget(self.btn_modern_mixed)
 
         self.btn_modern_dark = QPushButton("Тёмная панель и тёмные окна")
         self.btn_modern_dark.setProperty("class", "BottomButton")
-        self.btn_modern_dark.setMinimumHeight(40)
+        self.btn_modern_dark.setMinimumHeight(36)
         self.btn_modern_dark.setToolTip("Применяет тёмные цвета, тему Breeze и иконки Papirus.")
         content_layout.addWidget(self.btn_modern_dark)
 
@@ -818,19 +818,19 @@ class AppearancePage(QWidget):
 
         self.btn_icons_breeze = QPushButton("Значки Breeze")
         self.btn_icons_breeze.setProperty("class", "BottomButton")
-        self.btn_icons_breeze.setMinimumHeight(40)
+        self.btn_icons_breeze.setMinimumHeight(36)
         self.btn_icons_breeze.setToolTip("Применяет стандартные иконки Breeze.")
         icons_btn_layout.addWidget(self.btn_icons_breeze)
 
         self.btn_icons_alt = QPushButton("Значки ALT Linux")
         self.btn_icons_alt.setProperty("class", "BottomButton")
-        self.btn_icons_alt.setMinimumHeight(40)
+        self.btn_icons_alt.setMinimumHeight(36)
         self.btn_icons_alt.setToolTip("Применяет иконки от ALT Linux.")
         icons_btn_layout.addWidget(self.btn_icons_alt)
 
         self.btn_icons_papirus = QPushButton("Значки Papirus")
         self.btn_icons_papirus.setProperty("class", "BottomButton")
-        self.btn_icons_papirus.setMinimumHeight(40)
+        self.btn_icons_papirus.setMinimumHeight(36)
         self.btn_icons_papirus.setToolTip("Применяет современные иконки Papirus.")
         icons_btn_layout.addWidget(self.btn_icons_papirus)
 
@@ -841,7 +841,7 @@ class AppearancePage(QWidget):
         # 3. Кнопка сброса
         self.btn_reset_ui = QPushButton("Вернуть настройки тем по умолчанию")
         self.btn_reset_ui.setProperty("class", "BottomButton")
-        self.btn_reset_ui.setMinimumHeight(40)
+        self.btn_reset_ui.setMinimumHeight(36)
         self.btn_reset_ui.setToolTip("Сбрасывает цвета, тему интерфейса и иконки к стандартным для ALT Linux (BreezeClassic).")
         content_layout.addWidget(self.btn_reset_ui)
 
@@ -860,6 +860,18 @@ class AppearancePage(QWidget):
         content_layout.addWidget(extra_title)
 
         self.cards = []
+
+        # Прозрачная панель Breeze
+        card_transparent = ActionCard(
+            "Breeze с более прозрачной панелью",
+            "Делает панель, меню и всплывающие подсказки более прозрачными.\n"
+            "Работает для стандартных тем Breeze — светлой и тёмной.\n\n"
+            "Кнопка «Откат» возвращает панель к системному виду.",
+            "40_breeze_transparent_action.sh",
+            "40_breeze_transparent_rollback.sh"
+        )
+        self.cards.append(card_transparent)
+        content_layout.addWidget(card_transparent)
 
         # 1. Значки Papirus (remix)
         card_papirus = SimpleActionCard(
