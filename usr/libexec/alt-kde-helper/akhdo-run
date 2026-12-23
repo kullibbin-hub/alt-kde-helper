@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+"""
+akhdo-run — вариант akhdo с явным списком argv (без промежуточной оболочки).
+Нужен там, где команда передаётся из Python уже готовым списком:
+
+    subprocess.run(['akhdo-run', 'rm', '-rf', '/var/lib/flatpak'], env=session.env())
+
+Просто передаёт управление akhdo с теми же аргументами.
+"""
+
+import os
+import sys
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    akhdo = os.path.join(here, "akhdo")
+    os.execv(akhdo, [akhdo] + sys.argv[1:])
+
+
+if __name__ == "__main__":
+    main()

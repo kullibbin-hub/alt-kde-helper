@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<components origin="alt-kde-helper" version="0.8">
+	<component type="desktop-application">
+		<id>org.altlinux.alt-kde-helper</id>
+		<metadata_license>CC0-1.0</metadata_license>
+		<project_license>MIT</project_license>
+		<name>Alt KDE Helper</name>
+		<summary>Setup and maintenance tool for ALT Linux KDE</summary>
+		<summary xml:lang="ru">Настройка и обслуживание ALT Linux KDE</summary>
+		<description>
+			<p>Alt KDE Helper — графическая утилита для настройки и обслуживания дистрибутивов ALT Linux KDE.</p>
+		</description>
+		<url type="homepage">https://github.com/kullibbin-hub/alt-kde-helper</url>
+		<categories>
+			<category>System</category>
+		</categories>
+		<pkgname>alt-kde-helper</pkgname>
+		<icon type="cached" width="64" height="64">alt-kde-helper.png</icon>
+		<icon type="cached" width="128" height="128">alt-kde-helper.png</icon>
+	</component>
+</components>

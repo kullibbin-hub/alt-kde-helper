@@ -1,0 +1,44 @@
+#!/bin/bash
+# Скрипт запуска программы
+
+# Каталог программы. Обрабатываются две раскладки:
+#   стандартная:  /usr/bin/alt-kde-helper  +  /usr/share/alt-kde-helper
+#   рядом (нестандартная): <корень>/alt-kde-helper + <корень>/usr/share/alt-kde-helper
+LAUNCHER_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+if [ -d "$LAUNCHER_DIR/usr/share/alt-kde-helper" ]; then
+    PROG_DIR="$LAUNCHER_DIR/usr/share/alt-kde-helper"
+else
+    PROG_DIR="/usr/share/alt-kde-helper"
+fi
+
+# Проверка: программа работает только на ALT Linux p11, p12 и Sisyphus
+check_system_release() {
+    local release_file="/etc/altlinux-release"
+
+    if [ -f "$release_file" ]; then
+        local release_info
+        release_info=$(cat "$release_file")
+        if echo "$release_info" | grep -qi "Sisyphus"; then
+            return 0
+        elif echo "$release_info" | grep -q "ALT" && echo "$release_info" | grep -q "11"; then
+            return 0
+        elif echo "$release_info" | grep -q "ALT" && echo "$release_info" | grep -q "12"; then
+            return 0
+        fi
+    fi
+
+    kdialog --error "Программа предназначена для настройки и обслуживания дистрибутивов ALT Linux на репозиториях p11, p12 и Sisyphus.\n\nВаш дистрибутив не попадает под эти критерии, программа запущена не будет." --title "Alt KDE Helper"
+    return 1
+}
+
+# Запуск main.py
+run_main() {
+    cd "$PROG_DIR" || exit 1
+    exec -a alt-kde-helper python3 main.py "$@"
+}
+
+# 1. Проверяем, что это ALT Linux на поддерживаемом репозитории
+check_system_release || exit 1
+
+# 2. Запускаем программу
+run_main "$@"
