@@ -2,7 +2,7 @@
 # 40_breeze_transparent_rollback.sh — откат прозрачной панели Breeze.
 #
 # Удаляет «тонкую» домашнюю тему, созданную скриптом 40 (action),
-# возвращая системные фоны Breeze. Перезапускает plasmashell.
+# возвращая системные фоны Breeze. Перечитывает тему без перезапуска плазмы.
 sleep 1
 
 echo -e "\033[1;36m========================================\033[0m"
@@ -73,9 +73,20 @@ echo -e "\033[1;32m✓ Удалено файлов фона: $removed\033[0m"
 # --- Снять флаг ---
 rm -f "$STATE_DIR/40_breeze_transparent_action.sh"
 
-# --- Перезапуск плазмы ---
-echo -e "\033[1;33m→ Перезапуск панели...\033[0m"
-kquitapp6 plasmashell && kstart plasmashell
+# --- Перечитывание темы без перезапуска плазмы ---
+# Смена на собственную тему сама не перерисовывает — нужен промежуточный шаг.
+# Последовательности подобраны по факту:
+#   тёмная  -> breeze-light -> breeze-dark
+#   светлая -> breeze-dark -> breeze-light -> default
+echo -e "\033[1;33m→ Применение темы...\033[0m"
+if [ "$THEME" = "breeze-dark" ]; then
+    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+else
+    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+    plasma-apply-desktoptheme default      >/dev/null 2>&1
+fi
 
 rm -f "/tmp/alt-kde-helper-actions-$USER/$(basename "$0")"
 

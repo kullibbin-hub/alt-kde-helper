@@ -6,7 +6,7 @@
 # непрозрачностью. Остальные файлы Plasma берёт из системной темы.
 #   default     -> 6 SVG-фонов
 #   breeze-dark -> 6 SVG-фонов + metadata.json ссылкой на системный
-# Затем перезапускает plasmashell, чтобы тема перечиталась.
+# Затем перечитывает тему (смена тем Breeze без перезапуска плазмы).
 sleep 1
 
 echo -e "\033[1;36m========================================\033[0m"
@@ -18,7 +18,8 @@ mkdir -p "$STATE_DIR"
 FLAG_FILE="$STATE_DIR/$(basename "$0")"
 
 # Настройки
-OPACITY="0.7"
+OPACITY_LIGHT="0.7"   # светлая тема (default)
+OPACITY_DARK="0.65"    # тёмная тема (breeze-dark)
 SYS_THEME_DIR="${SYS_THEME_DIR:-/usr/share/plasma/desktoptheme}"
 USER_THEME_DIR="$HOME/.local/share/plasma/desktoptheme"
 SRC_SVG="$SYS_THEME_DIR/default"
@@ -43,6 +44,13 @@ case "$THEME" in
 esac
 
 DEST="$USER_THEME_DIR/$THEME"
+
+# Непрозрачность фона — своя для светлой и тёмной темы
+if [ "$THEME" = "breeze-dark" ]; then
+    OPACITY="$OPACITY_DARK"
+else
+    OPACITY="$OPACITY_LIGHT"
+fi
 
 # --- Проверка: не затрём ли чужую тему ---
 # Разрешаем менять только отсутствующий каталог или нашу «тонкую» тему
@@ -92,9 +100,20 @@ echo -e "\033[1;32m✓ Тема собрана (непрозрачность ф�
 # --- Флаг успешного применения ---
 touch "$FLAG_FILE"
 
-# --- Перезапуск плазмы, чтобы тема перечиталась ---
-echo -e "\033[1;33m→ Перезапуск панели...\033[0m"
-kquitapp6 plasmashell && kstart plasmashell
+# --- Перечитывание темы без перезапуска плазмы ---
+# Смена на собственную тему сама не перерисовывает — нужен промежуточный шаг.
+# Последовательности подобраны по факту:
+#   тёмная  -> breeze-light -> breeze-dark
+#   светлая -> breeze-dark -> breeze-light -> default
+echo -e "\033[1;33m→ Применение темы...\033[0m"
+if [ "$THEME" = "breeze-dark" ]; then
+    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+else
+    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+    plasma-apply-desktoptheme default      >/dev/null 2>&1
+fi
 
 rm -f "/tmp/alt-kde-helper-actions-$USER/$(basename "$0")"
 
