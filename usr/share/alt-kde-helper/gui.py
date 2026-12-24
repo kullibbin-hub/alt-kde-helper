@@ -2085,26 +2085,34 @@ class MainWindow(QMainWindow):
 
     def restart_plasmashell(self):
         import time
-        # 1. Мягко просим plasmashell завершиться (D-Bus)
-        try:
-            subprocess.run(['kquitapp6', 'plasmashell'], capture_output=True, timeout=5)
-        except subprocess.TimeoutExpired:
-            pass
-        # 2. Ждём, пока процесс действительно исчезнет (до 5 секунд)
+        # 1. Принудительно завершаем текущий plasmashell (вне зависимости от того,
+        #    под каким юнитом он работает — plasma-plasmashell.service,
+        #    app-plasmashell@<uuid> или запущен вручную).
+        #    SIGKILL гарантированно освобождает org.kde.plasmashell.
+        subprocess.run(['killall', '-9', 'plasmashell'], capture_output=True)
+        # 2. Ждём, пока процесс реально исчезнет (SIGKILL мгновенен, но ядру
+        #    нужно время, чтобы убрать процесс и закрыть его дескрипторы).
         for _ in range(50):
             if subprocess.run(['pgrep', '-x', 'plasmashell'], capture_output=True).returncode != 0:
                 break
             time.sleep(0.1)
-        # 3. Если всё ещё жив — добиваем SIGTERM
-        if subprocess.run(['pgrep', '-x', 'plasmashell'], capture_output=True).returncode == 0:
-            subprocess.run(['killall', 'plasmashell'], capture_output=True)
-            time.sleep(0.5)
-        # 4. Запускаем новый — теперь D-Bus-имя гарантированно свободно
-        subprocess.Popen(
-            ['kstart', 'plasmashell'],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL
+        # 3. Сбрасываем возможное состояние failed (если сервис ранее
+        #    исчерпал StartLimitBurst=3).
+        subprocess.run(
+            ['systemctl', '--user', 'reset-failed', 'plasma-plasmashell.service'],
+            capture_output=True
         )
+        # 4. Поднимаем plasmashell под systemd-юнитом. После этого он
+        #    управляется через plasma-plasmashell.service, и стандартная
+        #    команда `systemctl --user restart plasma-plasmashell.service`
+        #    работает у всех приложений.
+        try:
+            subprocess.run(
+                ['systemctl', '--user', 'restart', 'plasma-plasmashell.service'],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60
+            )
+        except subprocess.TimeoutExpired:
+            pass
 
     def on_apply_editable_tray(self):
         target_file = os.path.expanduser(f'~/.config/{PANEL_CONFIG_FILENAME}')
