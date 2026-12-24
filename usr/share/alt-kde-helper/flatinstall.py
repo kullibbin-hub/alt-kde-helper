@@ -1633,7 +1633,13 @@ class FlatpakInstallPage(QWidget):
         L.append('kbuildsycoca6 --noincremental')
         L.append(f'echo -e "{C_YELLOW}⚠ Перезапуск оболочки Plasma. Панель задач исчезнет на несколько секунд \\\\nи появится снова. Это не баг, подождите.{C_RESET}"')
         L.append('sleep 3')
-        L.append("bash -c 'kquitapp6 plasmashell && kstart plasmashell'")
+        # Плазма перезапускается через systemd-юнит — как в gui.py.
+        # Иначе `kstart` поднимает plasmashell вне юнита и последующий
+        # `systemctl --user restart plasma-plasmashell.service` перестаёт работать.
+        L.append('killall -9 plasmashell 2>/dev/null || true')
+        L.append('for _i in $(seq 1 50); do pgrep -x plasmashell >/dev/null || break; sleep 0.1; done')
+        L.append('systemctl --user reset-failed plasma-plasmashell.service 2>/dev/null || true')
+        L.append('systemctl --user restart plasma-plasmashell.service')
         L.append('')
         L.append('rm -rf "$STAGE_HOME"')
         L.append(f'echo -e "{C_GREEN}✅ Полное восстановление завершено.{C_RESET}"')
