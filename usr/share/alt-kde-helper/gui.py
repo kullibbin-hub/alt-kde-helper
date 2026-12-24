@@ -2084,9 +2084,24 @@ class MainWindow(QMainWindow):
         QDesktopServices.openUrl(QUrl.fromLocalFile(config_dir))
 
     def restart_plasmashell(self):
-        # Запускаем ровно ту цепочку, которая гарантированно работает
+        import time
+        # 1. Мягко просим plasmashell завершиться (D-Bus)
+        try:
+            subprocess.run(['kquitapp6', 'plasmashell'], capture_output=True, timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        # 2. Ждём, пока процесс действительно исчезнет (до 5 секунд)
+        for _ in range(50):
+            if subprocess.run(['pgrep', '-x', 'plasmashell'], capture_output=True).returncode != 0:
+                break
+            time.sleep(0.1)
+        # 3. Если всё ещё жив — добиваем SIGTERM
+        if subprocess.run(['pgrep', '-x', 'plasmashell'], capture_output=True).returncode == 0:
+            subprocess.run(['killall', 'plasmashell'], capture_output=True)
+            time.sleep(0.5)
+        # 4. Запускаем новый — теперь D-Bus-имя гарантированно свободно
         subprocess.Popen(
-            ['bash', '-c', 'kquitapp6 plasmashell && kstart plasmashell'],
+            ['kstart', 'plasmashell'],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL
         )
@@ -2360,6 +2375,13 @@ class MainWindow(QMainWindow):
         self.update_theme_checkmarks()
 
     def on_reset_to_default(self):
+        # 0. Сначала откатываем прозрачную панель Breeze: удаляем
+        #    сгенерированные темы из ~/.local/share/plasma/desktoptheme,
+        #    чтобы к моменту переключения на default не осталось наших файлов.
+        rollback = os.path.join(get_scripts_dir(), '40_breeze_transparent_rollback.sh')
+        if os.path.exists(rollback):
+            subprocess.run(['bash', rollback], capture_output=True)
+
         # 1. Удаляем ColorScheme, чтобы plasma-apply-colorscheme
         #    не сказал "уже используется" и не пропустил запись цветов
         subprocess.run(['kwriteconfig6', '--file', 'kdeglobals',
@@ -2407,6 +2429,9 @@ class MainWindow(QMainWindow):
 
         # 7. BreezeClassic — светлые окна, программа тоже светлая
         QApplication.instance().setStyleSheet(get_stylesheet(force_dark=False))
+        # 8. Перечитать состояние: check_state + load_state для карточек,
+        #    чтобы зелёная отметка «Breeze с более прозрачной панелью» снялась.
+        self.reinitialize_program()
 
     def on_apply_modern_ui(self, mode="mixed"):
         # 1. Ищем иконки Papirus
