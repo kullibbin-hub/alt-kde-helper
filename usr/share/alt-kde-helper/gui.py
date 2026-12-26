@@ -1329,6 +1329,9 @@ class MainWindow(QMainWindow):
 
         BUSY.changed.connect(self._on_busy_changed)
 
+        # Разовая подсказка при переходе с 2.4.6: тогда собиралась только
+        # активная тема, и у пользователя могла остаться одна копия вместо двух.
+        self.fix_transparent_theme()
         self.run_check_state()
         download_dir = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
         if not download_dir:
@@ -1804,6 +1807,17 @@ class MainWindow(QMainWindow):
             shutil.rmtree(home_dir, ignore_errors=True)
         if has_sys:
             subprocess.run(['pkexec', 'rm', '-rf', sys_dir], check=False)
+
+    def fix_transparent_theme(self):
+        """Разовая проверка: осталась ли одна прозрачная тема вместо двух.
+
+        При переходе с 2.4.6 в домашнем каталоге могла остаться лишь одна
+        «тонкая» копия темы Breeze. Скрипт показывает подсказку выключить и
+        снова включить опцию; сам ничего не меняет и в очередь не входит.
+        """
+        script = os.path.join(get_scripts_dir(), 'fix_transparent_theme.sh')
+        if os.path.exists(script):
+            subprocess.run(['bash', script], capture_output=True)
 
     def run_check_state(self):
         scripts_dir = get_scripts_dir()
