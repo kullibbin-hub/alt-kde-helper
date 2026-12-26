@@ -63,8 +63,8 @@ kbuildsycoca6 --noincremental >/dev/null 2>&1
 rm -rf "$HOME/.cache/thumbnails/fail"
 
 echo -e "\033[1;33m→ Включение превью SolidCraft в Dolphin...\033[0m"
-CUR=$(kreadconfig6 --file dolphinrc --group PreviewSettings --key Plugins 2>/dev/null)
-if ! echo ",$CUR," | grep -q ',solidcraft,'; then
+CUR=$(kreadconfig6 --file dolphinrc --group PreviewSettings --key Plugins --default __ABSENT__ 2>/dev/null)
+if [ "$CUR" != "__ABSENT__" ] && ! echo ",$CUR," | grep -q ',solidcraft,'; then
     if [ -n "$CUR" ]; then NEW="$CUR,solidcraft"; else NEW="solidcraft"; fi
     kwriteconfig6 --file dolphinrc --group PreviewSettings --key Plugins "$NEW"
 fi

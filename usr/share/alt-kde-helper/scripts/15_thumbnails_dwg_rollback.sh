@@ -17,6 +17,13 @@ akhdo rm -f /usr/local/bin/dwg-thumbnail.sh
 echo -e "\033[1;33m→ Удаление dwg.thumbnailer...\033[0m"
 akhdo rm -f /usr/share/thumbnailers/dwg.thumbnailer
 
+echo -e "\033[1;33m→ Отключение превью DWG в Dolphin...\033[0m"
+CUR=$(kreadconfig6 --file dolphinrc --group PreviewSettings --key Plugins --default __ABSENT__ 2>/dev/null)
+if [ "$CUR" != "__ABSENT__" ]; then
+    NEW=$(echo "$CUR" | tr ',' '\n' | grep -vx 'dwg' | paste -sd, -)
+    kwriteconfig6 --file dolphinrc --group PreviewSettings --key Plugins "$NEW"
+fi
+
 STATE_DIR="$HOME/.config/alt-kde-helper/state.d"
 rm -f "$STATE_DIR/15_thumbnails_dwg_action.sh"
 

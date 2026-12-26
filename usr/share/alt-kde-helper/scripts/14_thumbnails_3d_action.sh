@@ -76,6 +76,23 @@ Exec=freecad-thumbnailer -s %s %i %o
 MimeType=application/x-extension-fcstd;
 EOF
 
+echo -e "\033[1;33m→ Включение превью в Dolphin...\033[0m"
+IDS="FreeCAD1"
+for t in /usr/share/thumbnailers/f3d-plugin-*.thumbnailer; do
+    [ -e "$t" ] || continue
+    IDS="$IDS $(basename "$t" .thumbnailer)"
+done
+CUR=$(kreadconfig6 --file dolphinrc --group PreviewSettings --key Plugins --default __ABSENT__ 2>/dev/null)
+if [ "$CUR" != "__ABSENT__" ]; then
+    NEW="$CUR"
+    for id in $IDS; do
+        if ! echo ",$NEW," | grep -q ",$id,"; then
+            if [ -n "$NEW" ]; then NEW="$NEW,$id"; else NEW="$id"; fi
+        fi
+    done
+    kwriteconfig6 --file dolphinrc --group PreviewSettings --key Plugins "$NEW"
+fi
+
 STATE_DIR="$HOME/.config/alt-kde-helper/state.d"
 mkdir -p "$STATE_DIR"
 touch "$STATE_DIR/$(basename "$0")"

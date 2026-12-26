@@ -69,6 +69,13 @@ MimeType=image/vnd.dwg; image/x-dwg; application/acad;
 Flags=NoCopy
 EOF
 
+echo -e "\033[1;33m→ Включение превью DWG в Dolphin...\033[0m"
+CUR=$(kreadconfig6 --file dolphinrc --group PreviewSettings --key Plugins --default __ABSENT__ 2>/dev/null)
+if [ "$CUR" != "__ABSENT__" ] && ! echo ",$CUR," | grep -q ',dwg,'; then
+    if [ -n "$CUR" ]; then NEW="$CUR,dwg"; else NEW="dwg"; fi
+    kwriteconfig6 --file dolphinrc --group PreviewSettings --key Plugins "$NEW"
+fi
+
 STATE_DIR="$HOME/.config/alt-kde-helper/state.d"
 mkdir -p "$STATE_DIR"
 touch "$STATE_DIR/$(basename "$0")"

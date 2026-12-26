@@ -11,8 +11,8 @@ akhdo rm -f /usr/share/mime/packages/solidcraft.xml
 akhdo update-mime-database /usr/share/mime
 kbuildsycoca6 --noincremental >/dev/null 2>&1
 
-CUR=$(kreadconfig6 --file dolphinrc --group PreviewSettings --key Plugins 2>/dev/null)
-if [ -n "$CUR" ]; then
+CUR=$(kreadconfig6 --file dolphinrc --group PreviewSettings --key Plugins --default __ABSENT__ 2>/dev/null)
+if [ "$CUR" != "__ABSENT__" ]; then
     NEW=$(echo "$CUR" | tr ',' '\n' | grep -vx 'solidcraft' | paste -sd, -)
     kwriteconfig6 --file dolphinrc --group PreviewSettings --key Plugins "$NEW"
 fi
