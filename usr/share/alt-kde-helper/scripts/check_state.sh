@@ -270,3 +270,10 @@ done
 if [ "$BG_OK" -eq 1 ]; then
     touch "$STATE_DIR/40_breeze_transparent_action.sh"
 fi
+
+# ============================================================
+# 26. Миниатюры для SolidCraft (41_thumbnails_solidcraft_action.sh)
+# ============================================================
+if [ -f "/usr/local/bin/solidcraft-thumbnail" ] && [ -f "/usr/share/thumbnailers/solidcraft.thumbnailer" ]; then
+touch "$STATE_DIR/41_thumbnails_solidcraft_action.sh"
+fi
