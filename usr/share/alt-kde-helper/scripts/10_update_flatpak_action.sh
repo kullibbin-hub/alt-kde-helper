@@ -11,41 +11,9 @@ if ! rpm -q flatpak &>/dev/null; then
     exit 0
 fi
 
-# --- Индикация загрузки метаданных ----------------------------------------
-# flatpak update --appstream прогресс не выводит вовсе, поэтому считаем рост
-# каталогов, куда он складывает данные, и показываем «Скачано: ~N МБ».
-_metainfo_dl_mb() {
-    local total=0 s d
-    for d in /var/lib/flatpak/repo/tmp \
-             /var/lib/flatpak/appstream \
-             "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/repo/tmp" \
-             "${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/appstream"; do
-        [ -e "$d" ] || continue
-        s=$(du -sb "$d" 2>/dev/null | cut -f1)
-        total=$(( total + ${s:-0} ))
-    done
-    echo $(( total / 1048576 ))
-}
-
+# flatpak update --appstream -v сам печатает ход загрузки, отдельный счётчик МБ не нужен.
 _metainfo_update() {
-    local base mon rc
-    base=$(_metainfo_dl_mb)
-    (
-        local m=0 cur dl
-        while true; do
-            cur=$(_metainfo_dl_mb)
-            dl=$(( cur - base )); [ "$dl" -lt 0 ] && dl=0
-            [ "$dl" -gt "$m" ] && m=$dl
-            printf "\r\033[K   Скачано: ~%d МБ" "$m"
-            sleep 1
-        done
-    ) & mon=$!
-    timeout 300 flatpak update --appstream
-    rc=$?
-    kill "$mon" 2>/dev/null
-    wait "$mon" 2>/dev/null
-    printf "\r\033[K"
-    return $rc
+    timeout 300 flatpak update --appstream -v
 }
 # --------------------------------------------------------------------------
 
