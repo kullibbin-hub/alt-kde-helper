@@ -80,19 +80,24 @@ rollback_theme "breeze-dark"
 rm -f "$STATE_DIR/40_breeze_transparent_action.sh"
 
 # --- Перечитывание активной темы без перезапуска плазмы ---
+# Только если активна тема семейства Breeze: иную тему не трогаем.
 # Смена на собственную тему сама не перерисовывает — нужен промежуточный шаг.
 # Последовательности подобраны по факту:
 #   тёмная  -> breeze-light -> breeze-dark
 #   светлая -> breeze-dark -> breeze-light -> default
-echo -e "\033[1;33m→ Применение темы $THEME...\033[0m"
-if [ "$THEME" = "breeze-dark" ]; then
-    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
-    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
-else
-    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
-    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
-    plasma-apply-desktoptheme default      >/dev/null 2>&1
-fi
+case "$THEME" in
+    default|breeze-dark)
+        echo -e "\033[1;33m→ Применение темы $THEME...\033[0m"
+        if [ "$THEME" = "breeze-dark" ]; then
+            plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+            plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+        else
+            plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+            plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+            plasma-apply-desktoptheme default      >/dev/null 2>&1
+        fi
+        ;;
+esac
 
 rm -f "/tmp/alt-kde-helper-actions-$USER/$(basename "$0")"
 

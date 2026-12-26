@@ -4,7 +4,8 @@
 # Делает «тонкую» домашнюю копию ОБЕИХ тем Breeze (default и breeze-dark),
 # в которых переопределены только фоны (панель, меню, подсказки) — с меньшей
 # непрозрачностью. Остальные файлы Plasma берёт из системной темы.
-# Затем перечитывает активную тему (смена тем Breeze без перезапуска плазмы).
+# Темы собираются всегда; активную тему перечитываем только если она из
+# семейства Breeze (смена тем Breeze без перезапуска плазмы).
 
 
 echo -e "\033[1;36m========================================\033[0m"
@@ -32,15 +33,6 @@ THEME="$(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null)"
 
 echo -e "\033[1;33m→ Активная тема: $THEME\033[0m"
 
-case "$THEME" in
-    default|breeze-dark) ;;
-    *)
-        echo -e "\033[1;33m⚠ Тема «$THEME» не из семейства Breeze — не изменяю её.\033[0m"
-        rm -f "/tmp/alt-kde-helper-actions-$USER/$(basename "$0")"
-        exit 0
-        ;;
-esac
-
 # --- Функция сборки «тонкой» темы ---
 build_theme() {
     local theme="$1"
@@ -66,9 +58,19 @@ build_theme() {
             esac
         done < <(find "$dest" -type f -print0)
         if [ "$extra" -gt 0 ]; then
-            echo -e "\033[1;31m❌ В домашней теме «$theme» есть посторонние файлы ($extra).\033[0m"
-            echo -e "\033[1;33m   Похоже, это ваша собственная тема — не трогаю её.\033[0m"
-            return 1
+            # Чужая тема с тем же именем: спросим и сохраним её как .bak.
+            if ! kdialog --title "Прозрачная панель Breeze" --warningyesno \
+"Тема «$theme» уже существует и содержит другие файлы.
+Она будет сохранена как «$theme.bak», а вместо неё
+будет создана прозрачная версия.
+
+Продолжить?"; then
+                echo -e "\033[1;33m→ Тема «$theme»: сборка отменена пользователем.\033[0m"
+                return 0
+            fi
+            rm -rf "$dest.bak"
+            mv "$dest" "$dest.bak"
+            echo -e "\033[1;33m→ Тема «$theme» сохранена как «$theme.bak».\033[0m"
         fi
     fi
 
@@ -94,27 +96,32 @@ build_theme() {
     return 0
 }
 
-# --- Сборка ОБЕИХ тем ---
+# --- Сборка ОБЕИХ тем (независимо от активной темы) ---
 build_theme "default"     "$OPACITY_LIGHT" || exit 1
 build_theme "breeze-dark" "$OPACITY_DARK"  || exit 1
 
 # --- Флаг успешного применения ---
 touch "$FLAG_FILE"
 
-# --- Перечитывание темы без перезапуска плазмы ---
+# --- Перечитывание активной темы без перезапуска плазмы ---
+# Только если активна тема семейства Breeze: иную тему не трогаем.
 # Смена на собственную тему сама не перерисовывает — нужен промежуточный шаг.
 # Последовательности подобраны по факту:
 #   тёмная  -> breeze-light -> breeze-dark
 #   светлая -> breeze-dark -> breeze-light -> default
-echo -e "\033[1;33m→ Применение темы $THEME...\033[0m"
-if [ "$THEME" = "breeze-dark" ]; then
-    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
-    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
-else
-    plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
-    plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
-    plasma-apply-desktoptheme default      >/dev/null 2>&1
-fi
+case "$THEME" in
+    default|breeze-dark)
+        echo -e "\033[1;33m→ Применение темы $THEME...\033[0m"
+        if [ "$THEME" = "breeze-dark" ]; then
+            plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+            plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+        else
+            plasma-apply-desktoptheme breeze-dark  >/dev/null 2>&1
+            plasma-apply-desktoptheme breeze-light >/dev/null 2>&1
+            plasma-apply-desktoptheme default      >/dev/null 2>&1
+        fi
+        ;;
+esac
 
 rm -f "/tmp/alt-kde-helper-actions-$USER/$(basename "$0")"
 

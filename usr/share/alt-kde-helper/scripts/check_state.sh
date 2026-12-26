@@ -244,18 +244,29 @@ fi
 # ============================================================
 # 25. Прозрачная панель Breeze (40_breeze_transparent_action.sh)
 # ============================================================
-# Функция включена, если в домашней папке активной темы лежат наши файлы фона.
-THEME_NAME="$(kreadconfig6 --file plasmarc --group Theme --key name 2>/dev/null)"
+# Функция включена, если в домашнем каталоге есть наша прозрачная копия
+# хотя бы одной из двух тем Breeze (default/breeze-dark). Активная тема
+# тут ни при чём — она может быть любой.
+USER_THEME_DIR="$HOME/.local/share/plasma/desktoptheme"
 BG_OK=0
-if [ -n "$THEME_NAME" ]; then
-    THEME_DIR="$HOME/.local/share/plasma/desktoptheme/$THEME_NAME"
-    BG_OK=1
-    for f in widgets/panel-background.svgz dialogs/background.svgz widgets/tooltip.svgz \
-             translucent/widgets/panel-background.svgz translucent/dialogs/background.svgz \
-             translucent/widgets/tooltip.svgz; do
-        [ -f "$THEME_DIR/$f" ] || { BG_OK=0; break; }
-    done
-fi
+for theme in default breeze-dark; do
+    theme_dir="$USER_THEME_DIR/$theme"
+    [ -d "$theme_dir" ] || continue
+    ours=1
+    while IFS= read -r -d '' f; do
+        rel="${f#"$theme_dir"/}"
+        case "$rel" in
+            widgets/panel-background.svgz|dialogs/background.svgz|widgets/tooltip.svgz|\
+            translucent/widgets/panel-background.svgz|translucent/dialogs/background.svgz|\
+            translucent/widgets/tooltip.svgz|metadata.json) ;;
+            *) ours=0; break ;;
+        esac
+    done < <(find "$theme_dir" -type f -print0)
+    if [ "$ours" -eq 1 ]; then
+        BG_OK=1
+        break
+    fi
+done
 if [ "$BG_OK" -eq 1 ]; then
     touch "$STATE_DIR/40_breeze_transparent_action.sh"
 fi
