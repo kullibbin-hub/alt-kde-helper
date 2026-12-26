@@ -28,6 +28,7 @@ from flatinstall import FlatpakInstallPage
 from busy import BUSY
 from flatcommon import du_sb, human_size
 import flatsync
+import settings_backup
 from appimageinstall import AppImageInstallPage
 
 # Путь к вшитому пресету панели
@@ -1449,6 +1450,16 @@ class MainWindow(QMainWindow):
         check_updates_action = QAction("Проверить обновление", self)
         check_updates_action.triggered.connect(self.check_for_updates)
         menu.addAction(check_updates_action)
+
+        menu.addSeparator()
+
+        export_settings_action = QAction("Экспорт настроек", self)
+        export_settings_action.triggered.connect(lambda: settings_backup.export_settings(self))
+        menu.addAction(export_settings_action)
+
+        import_settings_action = QAction("Импорт настроек", self)
+        import_settings_action.triggered.connect(lambda: settings_backup.import_settings(self))
+        menu.addAction(import_settings_action)
 
         menu.addSeparator()
 
