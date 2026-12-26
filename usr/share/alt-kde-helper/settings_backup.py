@@ -78,19 +78,6 @@ def _kread(f, group, key):
     return out.strip() if rc == 0 else ''
 
 
-def _current_repo_mirror_name():
-    """Имя активного зеркала репозитория (строка со звёздочкой). Без привилегий."""
-    for args in (['epm', 'repo', 'mirrors', 'list'], ['epm', 'repo', 'change', '--list']):
-        rc, out = _run(args, timeout=20)
-        if rc == 0 and out:
-            for line in out.splitlines():
-                if '*' in line:
-                    parts = line.split()
-                    if parts:
-                        return parts[0]
-    return ''
-
-
 def _detect_theme():
     """Как в gui.update_theme_checkmarks. Возвращает (kind, raw_name).
     kind: light|mixed|dark|reset|custom"""
@@ -189,11 +176,6 @@ def export_settings(parent=None):
     excluded = set(FLATHUB_SCRIPTS) | {REPO_DEFAULT_FLAG} | set(REPO_OTHER_FLAGS)
     cards = [f for f in flags if f not in excluded]
 
-    if REPO_DEFAULT_FLAG in flags:
-        repo_mirror = 'default'
-    else:
-        repo_mirror = _current_repo_mirror_name()
-
     flathub_mirror = ''
     for f in FLATHUB_SCRIPTS:
         if f in flags:
@@ -209,7 +191,6 @@ def export_settings(parent=None):
         'os=' + _os_release(),
         'cards=' + ' '.join(cards),
         'packages_source=' + packages.load_active_source(),
-        'repo_mirror=' + repo_mirror,
         'flathub_mirror=' + flathub_mirror,
         'theme=' + theme_kind,
         'theme_name=' + theme_raw,
@@ -272,30 +253,6 @@ def export_settings(parent=None):
 # --------------------------------------------------------------------------
 # Генерация скриптов очереди
 # --------------------------------------------------------------------------
-
-_REPO_SCRIPT = '''#!/bin/bash
-echo -e "\\033[1;36m========================================\\033[0m"
-echo -e "\\033[1;36mЗеркало репозитория\\033[0m"
-echo -e "\\033[1;36m========================================\\033[0m"
-AKH_SCRIPTS_DIR="${AKH_SCRIPTS_DIR:-/usr/share/alt-kde-helper/scripts}"
-QUEUE_DIR="/tmp/alt-kde-helper-actions-$USER"
-
-if [ "@NAME@" = "default" ]; then
-    echo -e "\\033[1;33m→ Включаю основное зеркало (по умолчанию)…\\033[0m"
-    bash "$AKH_SCRIPTS_DIR/04_repo_p11_action.sh"
-else
-    echo -e "\\033[1;33m→ Включаю зеркало: @NAME@\\033[0m"
-    akhdo epm repo change "@NAME@"
-    if [ $? -ne 0 ] || ! akhdo apt-get update; then
-        kdialog --title "Зеркало репозитория" --msgbox \\
-"Зеркало репозитория из бэкапа недоступно.\\nВключено зеркало Flathub по умолчанию."
-        bash "$AKH_SCRIPTS_DIR/04_repo_p11_action.sh"
-    fi
-fi
-
-rm -f "$QUEUE_DIR/$(basename "$0")"
-'''
-
 
 _IMPORT_TEMPLATE = '''#!/bin/bash
 echo -e "\\033[1;36m========================================\\033[0m"
@@ -419,13 +376,6 @@ if [ -f "@PANEL_SRC@" ]; then
     cp -f "@PANEL_SRC@" "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
     rm -f "@PANEL_SRC@"
 fi'''
-
-
-def _write_repo_script(actions_dir, name):
-    content = _REPO_SCRIPT.replace('@NAME@', name)
-    path = os.path.join(actions_dir, '00_import_repo_mirror.sh')
-    with open(path, 'w', encoding='utf-8') as f:
-        f.write(content)
 
 
 def _write_import_script(actions_dir, st, panel_src, cur_sudo):
@@ -617,6 +567,7 @@ def import_settings(parent=None):
     intro = "<b>Импорт настроек Alt KDE Helper</b><br><br>"
     intro += "• Список пакетов будет заменён на список из архива.<br>"
     intro += "• Уже включённые в системе опции отключены не будут.<br>"
+    intro += "• Зеркало репозитория не восстанавливается — останется текущее.<br>"
     if os_line:
         intro += "• Бэкап сделан на: " + os_line + "<br>"
     if theme_custom:
@@ -678,13 +629,6 @@ def import_settings(parent=None):
     scripts_dir = get_scripts_dir()
     actions_dir = get_actions_dir()
     clear_actions_dir()
-
-    # Зеркало репозитория — только если отличается
-    cur_name = ('default' if os.path.exists(os.path.join(state_dir, REPO_DEFAULT_FLAG))
-                else _current_repo_mirror_name())
-    bak_name = st.get('repo_mirror', '')
-    if bak_name and bak_name != cur_name:
-        _write_repo_script(actions_dir, bak_name)
 
     # Карточки: только добавление (откатов нет)
     for c in bak_cards:
